@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Available Products</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        /* Recommended Section */
+        .recommended-section {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0px 2px 10px rgba(0,0,0,0.1);
+        }
+        .recommended-section h2 {
+            margin-bottom: 15px;
+            color: #856404;
+        }
+        .recommended-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+        .recommended-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0px 2px 8px rgba(0,0,0,0.1);
+            width: 220px;
+        }
+        .recommended-card img {
+            max-width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+        .price {
+            font-weight: bold;
+            color: green;
+        }
+        .cart-btn, .like-btn, .dislike-btn {
+            padding: 8px 12px;
+            margin-top: 5px;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            display: block;
+            width: 100%;
+        }
+        .cart-btn {
+            background: #343a40;
+            color: white;
+        }
+        .like-btn {
+            background: #007bff;
+            color: white;
+        }
+        .dislike-btn {
+            background: #dc3545;
+            color: white;
+        }
+        /* Product Grid */
+        .product-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+        .product-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.1);
+            width: 220px;
+        }
+        .product-card img {
+            max-width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Available Products</h1>
+
+        <!-- Recommended Products Section -->
+        <div class="recommended-section">
+            <h2>🔥 Recommended for You</h2>
+            <div class="recommended-grid">
+                {% for product in recommended_products %}
+                    <div class="recommended-card">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                        {% endif %}
+                        <h4>{{ product.name }}</h4>
+                        <p>{{ product.description|truncatewords:15 }}</p>
+                        <p class="price">₹{{ product.price }}</p>
+                        <button class="cart-btn" data-url="{% url 'add_to_cart' product.id %}" onclick="redirectToCart(this)">🛒 Add to Cart</button>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="product-grid">
+            {% for product in products %}
+                <div class="product-card">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    {% endif %}
+                    <h4>{{ product.name }}</h4>
+                    <p class="price">₹{{ product.price }}</p>
+
+                    <button class="cart-btn" data-url="{% url 'add_to_cart' product.id %}" onclick="redirectToCart(this)">🛒 Add to Cart</button>
+
+                    <!-- Like & Dislike Buttons -->
+                    <button class="like-btn" onclick="sendFeedback('{{ product.id }}', 'like')">👍 Like</button>
+                    <button class="dislike-btn" onclick="sendFeedback('{{ product.id }}', 'dislike')">👎 Dislike</button>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        
+        function redirectToCart(button) {
+            const url = button.getAttribute("data-url");
+            if (url) {
+                window.location.href = url;
+            }
+        }
+
+        function sendFeedback(productId, action) {
+            fetch('/send-feedback/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'  
+                },
+                body: JSON.stringify({ 
+                    product_id: productId, 
+                    action: action 
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`Feedback submitted: ${action}`);
+                } else {
+                    alert(`Error: ${data.error}`);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Something went wrong!');
+            });
+        }
+    </script>
+
+</body>
+</html>

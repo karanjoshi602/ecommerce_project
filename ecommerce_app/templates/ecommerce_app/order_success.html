@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Success</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .order-success-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 400px;
+        }
+        h2 {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .order-id {
+            font-size: 1.2rem;
+            color: #007bff;
+        }
+        .amount {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #343a40;
+        }
+        .continue-btn {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 15px;
+        }
+        .continue-btn:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="order-success-card">
+        <h2>🎉 Order Placed Successfully!</h2>
+        <p>Your order <span class="order-id">#{{ order_id }}</span> has been placed.</p>
+        <p>Total Amount: <span class="amount">₹{{ total_price }}</span></p>
+        <a href="{% url 'product_list' %}" class="continue-btn">🛍️ Continue Shopping</a>
+    </div>
+
+</body>
+</html>
